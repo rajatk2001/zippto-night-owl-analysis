@@ -44,4 +44,4 @@ See DATA_REUSE_NOTE.md. The MIT licence applies to project code only and does no
 
 ## AI assistance
 
-AI was used for some coding support and debugging. I reviewed and checked the final work.
+AI was used for coding support, debugging, and checking. I reviewed the work and verified the results.
