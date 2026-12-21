@@ -17,7 +17,7 @@ def main() -> None:
     validate_sql.main()
     print("6/6 building PDF reports...")
     report.main()
-    print("\nAll outputs under data/outputs/ and reports/. Dashboard: `streamlit run app.py`.")
+    print("\nAll outputs under data/outputs/ and reports/. Dashboard: streamlit run app.py.")
 
 
 if __name__ == "__main__":

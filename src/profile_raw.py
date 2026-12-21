@@ -59,14 +59,14 @@ def main() -> None:
 
     print("\n  created_at sample by source_system:")
     for ss in orders["source_system"].dropna().unique():
-        s = orders.loc[orders["source_system] == ss, "created_at"].head(3).tolist()
+        s = orders.loc[orders["source_system"] == ss, "created_at"].head(3).tolist()
         print(f"    {ss}: {s}")
 
     print("\n  gmv stats (all rows):")
     print(orders["gmv"].describe().to_string())
 
     print("\n  negative gmv rows (refund candidates):", (orders["gmv"] < 0).sum())
-    print("  rows with status REFUNDED:", (orders["status"] == "REFUNDED").um())
+    print("  rows with status REFUNDED:", (orders["status"] == "REFUNDED").sum())
 
     print("\n== cost_sheet ==")
     print(json.dumps(cost_sheet, indent=2))

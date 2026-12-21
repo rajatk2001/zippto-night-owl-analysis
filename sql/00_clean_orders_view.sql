@@ -40,7 +40,7 @@ WITH raw AS (
                 THEN (CAST(strptime(created_at, '%Y-%m-%dT%H:%M:%SZ') AS TIMESTAMP) + INTERVAL 5 HOUR + INTERVAL 30 MINUTE)
             ELSE CAST(strptime(created_at, '%Y-%m-%d %H:%M:%S') AS TIMESTAMP)
         END AS created_at_ist
-    FROM read_csv_auto('data/raw/orders.cs¾', types={'created_at': 'VARCHAR'})
+    FROM read_csv_auto('data/raw/orders.csv', types={'created_at': 'VARCHAR'})
     WHERE is_test = false
 ),
 deduped AS (
