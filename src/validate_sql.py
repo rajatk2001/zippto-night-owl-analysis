@@ -1,61 +1,81 @@
-"""
-Run the SQL answer file through DuckDB and compare it to the Python answers.
-
-Prints a side-by-side table so any drift is obvious.
-"""
+"""Run the SQL notebook in DuckDB and compare key results with Python outputs."""
 from __future__ import annotations
 
 import json
 from pathlib import Path
 
-import duckdb
 import pandas as pd
 
 from .config import OUTPUTS, ROOT
 
 
-def run_sql_pack() -> dict:
-    con = duckdb.connect()
-    # Views first
-    con.execute(open(ROOT / "sql" / "00_clean_orders_view.sql").read())
+NOTEBOOK = ROOT / "notebooks" / "01_sql_analysis.ipynb"
 
-    sql = open(ROOT / "sql" / "01_question_answers.sql").read()
-    # Split on semicolons, then drop empties and pure-comment blocks.
-    raw_stmts = [s.strip() for s in sql.split(";")]
-    results: dict[str, pd.DataFrame] = {}
-    for stmt in raw_stmts:
-        # Strip leading comment lines but keep the body.
-        body_lines = [ln for ln in stmt.splitlines() if ln.strip() and not ln.strip().startswith("--")]
-        if not body_lines:
+
+def run_sql_pack() -> dict[str, pd.DataFrame]:
+    """Execute the notebook's Python/SQL cells in order and return key results."""
+    with NOTEBOOK.open(encoding="utf-8") as fh:
+        notebook = json.load(fh)
+
+    namespace: dict = {}
+    for index, cell in enumerate(notebook.get("cells", [])):
+        if cell.get("cell_type") != "code":
             continue
-        body = "\n".join(body_lines)
-        if not body.lstrip().upper().startswith(("SELECT", "WITH")):
+        source = cell.get("source", "")
+        code = "".join(source) if isinstance(source, list) else source
+        if not code.strip():
             continue
-        tag = f"Q{len(results)+1}"
-        results[tag] = con.execute(body).fetchdf()
-    return results
+        exec(compile(code, f"{NOTEBOOK.name}:cell-{index + 1}", "exec"), namespace)
+
+    required = ["q1_result", "q3_result", "q10_result", "q11_result"]
+    missing = [name for name in required if name not in namespace]
+    if missing:
+        raise RuntimeError(
+            "The SQL notebook is missing expected result variables: "
+            + ", ".join(missing)
+        )
+
+    return {name: namespace[name] for name in required}
 
 
 def main() -> None:
-    sql_results = run_sql_pack()
-    with open(OUTPUTS / "answers.json") as fh:
+    sql = run_sql_pack()
+    with (OUTPUTS / "answers.json").open(encoding="utf-8") as fh:
         py = json.load(fh)
 
-    print("\n=== SQL query results (one row-table per answer) ===\n")
-    for q, df in sql_results.items():
-        print(f"-- {q}")
-        print(df.to_string(index=False))
-        print()
+    checks = [
+        (
+            "Q1 delivered orders",
+            int(sql["q1_result"].iloc[0]["delivered_orders"]),
+            int(py["Q1_delivered_orders_all_16_weeks"]),
+        ),
+        (
+            "Q3 night share (%)",
+            float(sql["q3_result"].iloc[0]["night_share_pct"]),
+            float(py["Q3_night_share_pct_since_launch"]),
+        ),
+        (
+            "Q10 duplicate rows removed",
+            int(sql["q10_result"].iloc[0]["duplicate_rows_removed"]),
+            int(py["Q10_duplicate_rows_removed"]),
+        ),
+        (
+            "Q11 UTC rows",
+            int(sql["q11_result"].iloc[0]["utc_rows"]),
+            int(py["Q11_raw_utc_rows"]),
+        ),
+    ]
 
-    # Side-by-side spot checks:
     print("\n=== SQL vs Python cross-check ===\n")
-    print(f"Q1 delivered:     python={py['Q1_delivered_orders_all_16_weeks']:,}   "
-          f"sql={int(sql_results['Q1'].iloc[0,1]):,}")
-    print(f"Q3 night share %: python={py['Q3_night_share_pct_since_launch']}   "
-          f"sql={float(sql_results['Q3'].iloc[0,0])}")
-    print(f"Q10 duplicates removed (python/cleaning audit): {py['Q10_duplicate_rows_removed']}")
-    print(f"Q11 UTC rows:     python={py['Q11_raw_utc_rows']:,}   "
-          f"sql={int(sql_results['Q11'].iloc[0,0]):,}")
+    failed = []
+    for label, sql_value, python_value in checks:
+        status = "OK" if sql_value == python_value else "MISMATCH"
+        print(f"{label}: SQL={sql_value} | Python={python_value} [{status}]")
+        if sql_value != python_value:
+            failed.append(label)
+
+    if failed:
+        raise AssertionError("SQL/Python results differ for: " + ", ".join(failed))
 
 
 if __name__ == "__main__":
