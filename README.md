@@ -44,4 +44,4 @@ See DATA_REUSE_NOTE.md. The MIT licence applies to project code only and does no
 
 ## AI assistance
 
-AI was used for selected scaffolding and review tasks, with the analysis checked against the documented questions and Python/SQL calculations. The project records an SQL approach that initially omitted fixed night-store costs and was corrected during validation.
+AI was used for some coding support and debugging. I reviewed and checked the final work.
