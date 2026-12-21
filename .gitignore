@@ -1,0 +1,27 @@
+# Python / editor artefacts
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.vscode/
+.idea/
+.DS_Store
+.env
+.venv/
+venv/
+env/
+.streamlit/secrets.toml
+
+# Do not publish source data: redistribution terms are not confirmed.
+data/raw/*
+!data/raw/README.md
+!data/raw/questions.md
+
+# The dashboard needs the cleaned Parquet snapshots and analytical outputs.
+# Keep those tracked so Streamlit Community Cloud has everything it needs.
+# These larger non-dashboard intermediates are not needed by app.py.
+data/clean/orders_delivered.csv
+data/clean/orders_cancelled.parquet
+
+# Local test / cache files
+.pytest_cache/
+.streamlit/cache/
