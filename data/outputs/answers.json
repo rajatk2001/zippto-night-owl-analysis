@@ -1,0 +1,16 @@
+{
+  "Q1_delivered_orders_all_16_weeks": 316981,
+  "Q2_net_gmv_by_city_since_launch": {"Bengaluru": 32119888.75, "Mumbai": 29161024.59, "Gurugram": 17013914.02, "Hyderabad": 16812980.89},
+  "Q3_night_share_pct_since_launch": 16.89,
+  "Q4_aov_since_launch": {"day": 575.3, "night": 475.08},
+  "Q5_on_time_pct_since_launch": {"day": 66.58, "night": 80.31},
+  "Q6_contribution_margin_per_order_since_launch": {"day": 97.17, "night": -21.52},
+  "Q7_city_most_negative_margin_per_night_order": {"city": "Hyderabad", "margin_inr": -52.14, "all_cities": {"Hyderabad": -52.14, "Gurugram": -50.65, "Mumbai": -9.41, "Bengaluru": -1.77}},
+  "Q8_night_repeat_rate_pct": 85.72,
+  "Q8_night_customers": 8968,
+  "Q8_night_repeaters": 7687,
+  "Q9_refund_rate_pct_since_launch": {"day": 1.66, "night": 3.71},
+  "Q10_duplicate_rows_removed": 3685,
+  "Q11_raw_utc_rows": 102224,
+  "Q12_experiment_night_orders_per_assigned_user": {"free_delivery": 0.7467, "control": 0.6501, "lift_pct": 14.85}
+}
